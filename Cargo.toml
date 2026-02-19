@@ -1,0 +1,38 @@
+[package]
+name = "embedded-logger"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.70"
+authors = ["Kamlesh Kumar Singh"]
+description = "Production-grade, low-latency structured logger for automotive/embedded/robotics on POSIX platforms (Linux, QNX)"
+license = "MIT"
+keywords = ["logging", "automotive", "embedded", "robotics", "dlt"]
+categories = ["development-tools::debugging", "embedded"]
+
+[features]
+default = ["std", "console-sink", "file-sink", "syslog-sink", "async-logging"]
+std = []
+console-sink = []
+file-sink = []
+syslog-sink = []
+async-logging = []
+dlt-format = []          # AUTOSAR DLT-compatible binary format
+json-format = ["serde", "serde_json"]
+no-color = []            # Disable ANSI colors in console output
+
+[dependencies]
+# Time handling — no heavy deps
+libc = "0.2"
+
+# Optional structured logging
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "s"          # Optimize for size (embedded-friendly)
+lto = true
+codegen-units = 1
+strip = "symbols"
